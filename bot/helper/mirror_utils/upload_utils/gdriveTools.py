@@ -262,11 +262,9 @@ class GoogleDriveHelper:
                     LOGGER.info("Deleting uploaded data from Drive...")
                     link = self.__G_DRIVE_DIR_BASE_DOWNLOAD_URL.format(dir_id)
                     self.deletefile(link)
-                return
-            elif self.__is_errored:
-                return
-            async_to_sync(self.__listener.onUploadComplete, link, size, self.__total_files,
-                          self.__total_folders, mime_type, file_name)
+            elif not self.__is_errored:
+                async_to_sync(self.__listener.onUploadComplete, link, size, self.__total_files,
+                              self.__total_folders, mime_type, file_name)
 
     def __upload_dir(self, input_directory, dest_id):
         list_dirs = listdir(input_directory)
@@ -760,9 +758,8 @@ class GoogleDriveHelper:
             self.__is_cancelled = True
         finally:
             self.__updater.cancel()
-            if self.__is_cancelled:
-                return
-            async_to_sync(self.__listener.onDownloadComplete)
+            if not self.__is_cancelled:
+                async_to_sync(self.__listener.onDownloadComplete)
 
     def __download_folder(self, folder_id, path, folder_name):
         folder_name = folder_name.replace('/', '')

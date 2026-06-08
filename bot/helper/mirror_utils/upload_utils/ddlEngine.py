@@ -117,9 +117,8 @@ class DDLUploader:
             await self.__listener.onUploadError(err)
             self.__is_errored = True
         finally:
-            if self.is_cancelled or self.__is_errored:
-                return
-            await self.__listener.onUploadComplete(link, size, self.total_files, self.total_folders, mime_type, file_name)
+            if not self.is_cancelled and not self.__is_errored:
+                await self.__listener.onUploadComplete(link, size, self.total_files, self.total_folders, mime_type, file_name)
 
     @property
     def speed(self):
